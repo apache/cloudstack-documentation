@@ -77,7 +77,7 @@ Incremental Snapshots with QCOW2 bitmaps (CLVM_NG only)
 
 CLVM_NG supports incremental snapshots using QCOW2's bitmap feature. When a snapshot is taken, a bitmap is created to track which blocks have changed since the last snapshot.
 
-Incremental snapshots on CLVM_NG are always backed up to secondary storage, as a CLVM_NG pool has no place to keep snapshot files. They work only when the ``snapshot.backup.to.secondary`` global setting is ``true`` (the default). With it set to ``false``, taking a snapshot of a CLVM_NG volume fails with ``Incremental snapshots for CLVM_NG require secondary storage``, unlike NFS where the snapshot can stay on primary storage.
+Snapshots of CLVM and CLVM_NG volumes are always backed up to secondary storage, as these pools have no place to keep snapshot files. This requires the ``snapshot.backup.to.secondary`` global setting to be ``true`` (the default). With it set to ``false``, taking a snapshot of a CLVM or CLVM_NG volume, or creating a snapshot policy for one, fails with ``Snapshots of volumes on CLVM_NG storage require [snapshot.backup.to.secondary] to be true.`` (``CLVM`` in the message for CLVM volumes), unlike NFS where the snapshot can stay on primary storage. Existing scheduled snapshots on such volumes fail the same way, with the error only in the management server log.
 
 CLVM (RAW format) always performs full snapshots, copying all data regardless of changes, which results in larger snapshot sizes and longer snapshot times.
 
@@ -266,7 +266,7 @@ clvm.lock.query.threads
 - **Description:** Number of threads a management server uses to send CLVM lock commands to several hosts in parallel: the fallback lookup that asks every host, and the deactivation of a template volume on all hosts before it is removed.
 - **Propagation:** Requires a management server restart.
 
-For incremental snapshots to work with CLVM_NG enabled the `kvm.incremental.snapshot` global setting must also be set to `true`, and `snapshot.backup.to.secondary` must be `true` (the default), as these snapshots are always backed up to secondary storage.
+For incremental snapshots to work with CLVM_NG enabled the `kvm.incremental.snapshot` global setting must also be set to `true`, and `snapshot.backup.to.secondary` must be `true` (the default), as CLVM and CLVM_NG snapshots are always backed up to secondary storage.
 
 VM snapshots are currently not supported on CLVM/CLVM_NG volumes.
 
