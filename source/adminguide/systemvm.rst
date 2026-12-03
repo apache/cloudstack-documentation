@@ -248,6 +248,53 @@ the capacity to handle new sessions is used.
 Console proxies can be restarted by administrators but this will
 interrupt existing console sessions for users.
 
+.. _multiple-kvm-console-viewers:
+
+Multiple Console Viewers (KVM only)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Starting with CloudStack 24.0, multiple users can simultaneously access
+the console of the same KVM user Instance.
+
+By default, opening a new console session for a KVM user Instance
+disconnects the existing console viewer. Administrators can enable
+multiple simultaneous console viewers using the global setting
+``consoleproxy.kvm.multiple.viewers.enabled``.
+
+The setting supports the following values:
+
+-  ``false`` (default): Opening a new console session replaces the
+   existing console viewer.
+
+-  ``true``: Multiple console sessions can remain connected to the
+   same KVM user Instance simultaneously.
+
+To enable multiple console viewers:
+
+#. Log in to the CloudStack UI as a root administrator.
+
+#. Navigate to Configuration -> Global Settings.
+
+#. Search for ``consoleproxy.kvm.multiple.viewers.enabled``.
+
+#. Set the value to ``true``.
+
+#. Open new console sessions for the same KVM user Instance.
+
+This is a dynamic global setting. Changing its value does not require
+restarting the Management Server or Console Proxy VMs. The updated
+setting applies to newly created console sessions.
+
+.. note::
+   This setting applies only to KVM user Instances. Console access
+   for System VMs and Instances running on other hypervisors is
+   unaffected.
+
+.. note::
+   Multiple console viewers share the same Instance display and
+   keyboard and mouse input. This feature does not change existing
+   console access permissions.
+
 Creating an Instance Console Endpoint
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
