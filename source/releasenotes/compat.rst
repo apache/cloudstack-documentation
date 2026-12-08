@@ -29,7 +29,8 @@ CloudStack Management Server.
 -  RHEL versions 8, 9, 10 (not tested, but expected to work same as other EL distros)
 -  openSUSE Leap 15 (not widely tested and used by the community, tested to work openSUSE Leap 15.6)
 -  SUSE Linux Enterprise Server 15 (not tested, but expected to work same as with openSUSE 15 but likely require workarounds)
--  Debian 12, 13 (not tested, but expected to work same as Ubuntu)
+-  Debian 13
+-  Debian 12 (not tested, but expected to work same as Ubuntu)
 
    .. note:: There is a known issue with ipmitool with the EL and SUSE distros, so certain functionality such as out of band management might not work
 
@@ -56,7 +57,8 @@ and VMware with vSphere.
 -  XCP-ng 8.3.0
 -  Citrix Hypervisor/XenServer version 8.2 (not tested, but expected to work. For 8.2 please check the note below) with latest hotfixes
 -  Citrix Hypervisor/XenServer version 8.4
--  Debian 12, 13 with KVM (not tested, but expected to work same as Ubuntu)
+-  Debian 13 with KVM
+-  Debian 12 with KVM (not tested, but expected to work same as Ubuntu)
 
    .. note:: It is now required to enable HA on the XenServer pool in order to recover from a pool-master failure. Please refer to the `XenServer documentation <https://docs.citrix.com/en-us/xencenter/7-1/pools-ha-enable.html>`_.
 
