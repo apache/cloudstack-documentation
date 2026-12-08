@@ -398,6 +398,15 @@ Network Reconstruction
 **Networks** are attached to the restored instance in the same order and
 configuration as recorded in the backup metadata.
 
+.. note::
+
+   For a restore to the same location, the Veeam Control Service checks the
+   original networks before creating the instance. If the requested hostname
+   is already in use on any of those networks, the service returns HTTP
+   ``409 Conflict`` immediately. For other restores, CloudStack checks for
+   hostname conflicts when it attaches each network interface and rejects
+   the attachment if the hostname is already in use on that network.
+
 If one or more original networks cannot be attached during restore (for
 example, due to permission or capacity constraints), the instance is
 created without those networks and the restore process continues.
