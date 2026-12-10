@@ -34,6 +34,7 @@ This is the Apache CloudStack Plugins guide. This section gives information for 
    nicira-plugin
    nsx-plugin
    netris-plugin
+   aviz-ones-plugin
    vxlan
    ovs-plugin
    ipv6
