@@ -787,6 +787,10 @@ shows "Download Complete" and "Ready" before deploying an Instance from it.
    kernel has no driver for the default e1000 NIC. These are set as the template details
    ``nicAdapter`` and ``rootDiskController``.
 
+The built-in templates are built from the Debian 13 genericcloud image. The ready-to-use template
+images for each hypervisor are published at
+https://download.cloudstack.org/templates/debian-13-genericcloud-amd64/
+
 The templates include the guest agent for each hypervisor:
 
 #. KVM: QEMU guest agent (``qemu-guest-agent``)
