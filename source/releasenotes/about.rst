@@ -17,7 +17,31 @@
 What's New in |release|
 =======================
 
-Apache CloudStack |release| is a 4.22 LTS minor release with around 290 fixes
+Apache CloudStack |release| is the latest LTS minor release with around 170 fixes
+and improvements since the 4.22.1.0 release. Some of the highlights include:
+
+• Updates systemvm template version to debian 12.15
+• Support for Ubuntu 26.04 LTS as management serverand KVM host
+• Support for incremental NAS backup for KVM
+• Support for OpenTelemetry tracing instrumentation to API layer
+• Support for additional metrics for virtual machine orchestration
+• Import VM improvements, mainly RBD support, volume format, and cluster selection
+• Allows removing VMs from instance groups
+• Support for VM detail for KVM hint dedicated feature
+• Netris network plugin improvements and fixes
+• Linstor storage plugin improvements
+• Allows project members to resolve their own project role
+• Console proxy performance optimizations
+• List templates performance improvements
+• Network stats batch reads optimizations
+
+The full list of new features can be found in the project release notes at
+https://docs.cloudstack.apache.org/en/4.22.2.0/releasenotes/changes.html
+
+What's in since 4.22.1.0
+========================
+
+Apache CloudStack 4.22.1.0 is the first LTS minor release with around 290 fixes
 and improvements since the 4.22.0.0 release. Some of the highlights include:
 
 • VMware-to-KVM migration fixes and improvements, including VDDK support and guest OS handling
