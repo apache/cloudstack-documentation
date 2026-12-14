@@ -13,7 +13,7 @@
    specific language governing permissions and limitations
    under the License.
 
-Changes in |release| since 4.22.0.0
+Changes in |release| since 4.22.1.0
 ===================================
 
 Apache CloudStack uses GitHub https://github.com/apache/cloudstack/milestone/46?closed=1
