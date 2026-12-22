@@ -875,6 +875,25 @@ The following table shows all usage types.
 |                  |                                   | VPN User is created         |
 |                  |                                   | until it is removed.        |
 +------------------+-----------------------------------+-----------------------------+
+| 32               | PRIVATE\_GATEWAY                  | Tracks the time a VPC       |
+|                  |                                   | private gateway exists,     |
+|                  |                                   | from when it is created     |
+|                  |                                   | until it is removed.        |
++------------------+-----------------------------------+-----------------------------+
+| 33               | PRIVATE\_GATEWAY\_BYTES\_SENT     | Tracks the bytes the VPC    |
+|                  |                                   | Virtual Router sends out    |
+|                  |                                   | through a private gateway.  |
+|                  |                                   | These bytes are not         |
+|                  |                                   | included in                 |
+|                  |                                   | NETWORK\_BYTES\_SENT.       |
++------------------+-----------------------------------+-----------------------------+
+| 34               | PRIVATE\_GATEWAY\_BYTES\_RECEIVED | Tracks the bytes the VPC    |
+|                  |                                   | Virtual Router receives     |
+|                  |                                   | through a private gateway.  |
+|                  |                                   | These bytes are not         |
+|                  |                                   | included in                 |
+|                  |                                   | NETWORK\_BYTES\_RECEIVED.   |
++------------------+-----------------------------------+-----------------------------+
 
 
 Example response from listUsageRecords
