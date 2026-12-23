@@ -161,7 +161,7 @@ Managing the Cloud
    :maxdepth: 4
 
    management
-
+   error_messages
 
 System Reliability and Availability
 -----------------------------------
