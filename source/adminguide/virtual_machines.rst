@@ -1207,8 +1207,8 @@ from ready for boot, so an Instance that has booted from SATA disks stops with I
 Where the setting comes from:
 
 - A controller inherited from a Template counts only when the Template has ``honour.disk.controller = true``. KVM
-  Templates registered or uploaded from 24.0.0 on have it. A Template created from an Instance's volume or snapshot has
-  it only when that Instance has it.
+  Templates registered or uploaded from 24.0.0 on have it. A Template created from the root disk of an Instance, or from
+  a snapshot of it, has it only when that Instance has it. A Template created from a data disk does not get it.
 
 - Instances created from a backup, a volume or a snapshot follow the Instance they come from. They do not get the
   setting when their Template names another ``rootDiskController`` than that Instance used.
@@ -1216,6 +1216,10 @@ Where the setting comes from:
 - A controller given explicitly when an Instance is deployed or a Template is registered is always used as given, also
   when the disk or image comes from an older Instance. If a Windows disk has only booted from SATA so far, do the
   registry step below in the guest before the disk or image is made, or do not name a controller.
+
+- The same goes for an Instance created from an ISO with an explicit controller. The Windows installer has no VirtIO
+  drivers, so with ``virtio`` it shows no disk until you load the VirtIO storage driver during the setup. Before 24.0.0,
+  such an Instance with UEFI Secure Boot got SATA disks on NFS, local and SharedMountPoint storage.
 
 - An Instance reinstalled with another Template keeps the setting only when that Template has it too and names the same
   ``rootDiskController``. Otherwise CloudStack removes the setting, and the Instance uses the disk buses it would have
