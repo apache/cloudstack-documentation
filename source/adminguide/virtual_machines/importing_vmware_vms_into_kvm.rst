@@ -100,11 +100,19 @@ For Debian-based distributions (alien is needed for conversion of .rpm to .deb p
 .. note::
    Never rely on the ``virtio-win`` package from the Enterprise Linux distribution
    repositories: it lags the upstream project considerably and may contain no drivers at
-   all for recent Windows releases (for example, the EL9 package 1.9.40 has no drivers
-   for Windows Server 2025). virt-v2v then converts the guest without a virtio storage
-   driver and the imported VM cannot boot from its virtio disk. If the guest's Windows
-   release is newer than the drivers in the installed RPM, overwrite the ISO with the
-   latest upstream build:
+   all for recent Windows releases (for example, ``virtio-win-1.9.40`` in AlmaLinux 9.7 has no
+   drivers for Windows Server 2025; ``virtio-win-1.9.61``, in AlmaLinux 9.8 and later, has
+   them). virt-v2v then converts the guest without a virtio storage driver and the imported
+   VM cannot boot from its virtio disk. Oracle Linux 9 ships no ``virtio-win`` package at all,
+   so on Oracle Linux the Fedora RPM above is required.
+
+   Where the distribution ships its own package, its version number (1.9.x) is higher than
+   that of the Fedora RPM (0.1.x), so a later ``dnf update`` replaces the Fedora RPM with the
+   distribution package. To keep the Fedora RPM, lock it with
+   ``dnf versionlock add virtio-win`` (the versionlock plugin is described in option B below).
+
+   If the guest's Windows release is newer than the drivers in the installed RPM, overwrite
+   the ISO with the latest upstream build:
 
     ::
 
@@ -116,9 +124,12 @@ For Debian-based distributions (alien is needed for conversion of .rpm to .deb p
 
    1. **UEFI boot with the q35 machine type.** A Windows Server 2025 guest that uses UEFI on
       VMware must also boot with UEFI on KVM. If the imported Instance is created with BIOS
-      boot and the older i440fx machine type, it stops at "No bootable device". Before the
-      first start, set the Instance setting ``UEFI`` to ``LEGACY`` (or to ``SECURE`` for Secure
-      Boot). UEFI Instances use the q35 machine type.
+      boot and the older i440fx machine type, it stops at "No bootable device". From
+      CloudStack 24.0, the import does this by itself for a UEFI source VM: it sets the boot
+      type to UEFI (``SECURE`` if the source uses Secure Boot, otherwise ``LEGACY``) and the
+      q35 machine type. On CloudStack 4.23 and older, set the Instance setting ``UEFI`` to
+      ``LEGACY`` (or to ``SECURE`` for Secure Boot) before the first start. UEFI Instances use
+      the q35 machine type.
 
    2. **A host CPU model.** Windows Server 2025 requires CPU features (SSE4.2 and POPCNT) that
       the default QEMU CPU model does not offer. On the KVM hosts, set
@@ -127,43 +138,61 @@ For Debian-based distributions (alien is needed for conversion of .rpm to .deb p
 
    3. **A first boot that does not loop.** On its first boot, the converted guest runs a
       script from virt-v2v that installs every virtio driver. The upstream virtio-win ISO, as
-      of version 0.1.285, includes an optional ``smbus`` driver for Windows Server 2022 and 2025
-      and Windows 11, signed with a certificate Windows does not trust, so Windows rejects it
-      (seen on Windows Server 2022 Core and Windows Server 2025). The ``virtio-win`` package
-      that EL9 ships (1.9.61 at the time of writing) has no ``smbus`` driver; the problem
-      appears when the upstream ISO is used, for example placed at
-      ``/usr/share/virtio-win/virtio-win.iso``. The virt-v2v shipped with EL9
-      (``virt-v2v-2.7.1-19.el9_7`` at the time of writing) then retries the whole script on
-      every boot, so the guest restarts forever. The storage and network drivers are not
-      affected. This was fixed in upstream virt-v2v
-      (https://github.com/libguestfs/virt-v2v/pull/202 and
+      of version 0.1.285, includes an optional ``smbus`` driver (in 0.1.302: for Windows Server
+      2008, 2022 and 2025 and Windows 11), signed with a certificate Windows does not trust, so
+      Windows rejects it (seen on Windows Server 2022 Core and Windows Server 2025). The
+      ``virtio-win`` package that some EL9 distributions ship (for example 1.9.61 in AlmaLinux 9
+      at the time of writing) has no ``smbus`` driver; the problem appears when the upstream
+      RPM or ISO described above is used. The virt-v2v shipped with EL9
+      (``virt-v2v-2.7.1-19.el9_7``, on Oracle Linux 9 ``virt-v2v-2.7.1-19.0.1.el9_7``, at the
+      time of writing) then retries the whole script on every boot, so the guest restarts
+      forever. The storage and network drivers are not affected. This is fixed in upstream
+      virt-v2v (https://github.com/libguestfs/virt-v2v/pull/202 and
       https://github.com/libguestfs/libguestfs-common/pull/54): a failing driver is reported,
       and the first boot carries on. Until EL9 ships these fixes, use one of the two options
-      below on the conversion hosts.
+      below on the conversion hosts: a virt-v2v build that includes these fixes (option B), or
+      remove the ``smbus`` driver from the ISO (option A, a workaround).
 
-   Item 3 also applies to Windows Server 2022 and Windows 11 guests. Windows Server 2016 and
-   2019 and Windows 10 are not affected by it: the ISO has no ``smbus`` driver for them.
+   Item 3 also applies to Windows Server 2022 and Windows 11 guests, and may apply to Windows
+   Server 2008 guests (not tested). Windows Server 2016 and 2019 and Windows 10 are not
+   affected by it: the ISO has no ``smbus`` driver for them.
 
-**Option A: remove the smbus driver from the virtio-win ISO**
+**Option A (a workaround): remove the smbus driver from the virtio-win ISO**
 
-virt-v2v reads the drivers from ``/usr/share/virtio-win/virtio-win.iso``, so the ISO itself has
-to be rebuilt without the ``smbus`` files before converting Windows Server 2022, Windows Server
-2025 or Windows 11 guests:
+virt-v2v reads the drivers from ``/usr/share/virtio-win/virtio-win.iso``, so the ``smbus``
+folder has to be removed from the ISO itself before converting the affected Windows guests.
+When virtio-win is installed from the RPM, that path is a symbolic link to the versioned ISO
+(for example ``virtio-win-0.1.302.iso``). The commands below write a copy of the real file
+without the ``/smbus`` folder, and replace the original only if xorriso finished without an
+error; after any error the ISO is left as it was. The copy needs about 900 MB of free space
+next to the ISO.
 
     ::
 
         dnf install -y xorriso
 
-        xorriso -osirrox on -indev /usr/share/virtio-win/virtio-win.iso -extract / /tmp/virtio-win-extracted
-        chmod -R u+w /tmp/virtio-win-extracted
-        find /tmp/virtio-win-extracted -iname 'smbus.*' -delete
-        xorriso -as mkisofs -o /usr/share/virtio-win/virtio-win.iso -J -R -V virtio-win /tmp/virtio-win-extracted
-        rm -rf /tmp/virtio-win-extracted
+        ISO=$(readlink -f /usr/share/virtio-win/virtio-win.iso)
+        rm -f "${ISO}.new"
+        xorriso -indev "${ISO}" -outdev "${ISO}.new" -rm_r /smbus -- && mv -f "${ISO}.new" "${ISO}"
 
-This avoids the ``smbus`` failure only. Any other driver that fails on the first boot still
-causes the same loop with the stock EL9 virt-v2v.
+To check the result, list everything named smbus in the ISO. Before the change, this lists
+``/smbus`` and the files under it; afterwards it lists nothing, only xorriso's own messages
+(such as the volume id):
 
-**Option B (optional): a community-maintained virt-v2v build for EL9 hosts**
+    ::
+
+        xorriso -indev /usr/share/virtio-win/virtio-win.iso -find / -name '*smbus*'
+
+If xorriso reports ``Cannot find path '/smbus'``, the ISO has no ``smbus`` folder (for
+example, it was already removed) and nothing was changed. The modified ISO keeps about the
+same size as the original (877 MB for 0.1.302). ``rpm -V virtio-win`` reports the ISO as
+changed, and reinstalling or updating the ``virtio-win`` package brings the ``smbus`` driver
+back, so repeat these steps after each update of that package.
+
+Removing the ``smbus`` driver avoids this one failure only. Any other driver that fails on the
+first boot still causes the same loop with the stock EL9 virt-v2v.
+
+**Option B: a community-maintained virt-v2v build with these fixes, for EL9 hosts**
 
 A community-maintained rebuild of the stock EL9 ``virt-v2v-2.7.1-19.el9_7`` package is
 published at https://github.com/v2kmigrate/virt-v2v-el9 (GPL-2.0+; source RPM included). It
@@ -192,12 +221,21 @@ installing:
         sha256sum -c SHA256SUMS --ignore-missing
         rpm -K virt-v2v-${VER}.x86_64.rpm
 
+        # first time only: note the stock package, to return to exactly this version later
+        [ -s /root/virt-v2v-stock.txt ] || rpm -q virt-v2v | tee /root/virt-v2v-stock.txt
         dnf install -y ./virt-v2v-${VER}.x86_64.rpm
         rpm -q virt-v2v
 
 ``rpm -K`` must report ``digests signatures OK``, and ``rpm -q virt-v2v`` must show the
-``.v2k`` release that was installed. Restart the CloudStack agent afterwards, so that it reads
-the virt-v2v version again:
+``.v2k`` release that was installed. The file ``/root/virt-v2v-stock.txt`` keeps the name of
+the stock package that was installed before; it is written only once, so a later install of a
+newer release of this build keeps it.
+
+On Oracle Linux 9 the stock package (for example ``virt-v2v-2.7.1-19.0.1.el9_7``) has a higher
+release number than this build, so dnf lists the install under ``Downgrading`` and reports
+``Downgraded``. This is expected.
+
+Restart the CloudStack agent afterwards, so that it reads the virt-v2v version again:
 
     ::
 
@@ -208,23 +246,36 @@ which is the same for the stock package and for this build. Use ``rpm -q virt-v2
 to see which one is installed.
 
 A later ``dnf update`` replaces this build with a newer stock ``virt-v2v`` from the
-distribution, which may not contain the fixes yet. To prevent that, lock the package, and check
-the repository for a matching new build when your distribution updates virt-v2v:
+distribution, which may not contain the fixes yet. On Oracle Linux 9 this happens with the
+current stock package already, because of its higher release number. To prevent that, lock
+the package, and check the repository for a matching new build when your distribution updates
+virt-v2v:
 
     ::
 
         dnf install -y python3-dnf-plugin-versionlock
         dnf versionlock add virt-v2v
 
-Installing the versionlock plugin may also update ``dnf-plugins-core`` from the distribution.
+The versionlock plugin requires the matching version of ``python3-dnf-plugins-core``, so
+installing it can also update other packages, for example ``dnf-plugins-core`` and, on a host
+that is not fully updated, dnf's own libraries. To see the list before anything changes, run
+the ``dnf install`` command without ``-y``.
 
-To return to the stock package:
+To return to the stock package, install exactly the version that was saved in
+``/root/virt-v2v-stock.txt``:
 
     ::
 
         dnf versionlock delete virt-v2v
-        dnf downgrade -y virt-v2v
+        dnf install -y $(cat /root/virt-v2v-stock.txt)
+        rpm -q virt-v2v
         systemctl restart cloudstack-agent
+
+``rpm -q virt-v2v`` must show the same name as the saved file. Do not use
+``dnf downgrade virt-v2v`` for this: it picks the next lower version in the repositories,
+which on Oracle Linux 9 is an older build than the stock package. If the saved version is no
+longer in the repositories, ``dnf distro-sync -y virt-v2v`` installs the current stock package
+instead.
 
 The imported signing key stays in the RPM database. If it is no longer needed, remove it with
 ``rpm -e gpg-pubkey-39caecd0``.
