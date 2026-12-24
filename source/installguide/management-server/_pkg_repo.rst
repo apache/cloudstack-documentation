@@ -122,7 +122,7 @@ In Debian:
 
 You can also install CloudStack on Debian systems using APT in the same way
 as on Ubuntu. Replace the Debian release codename (for example, "bookworm"
-for Debian 12) as appropriate.
+for Debian 12, or "trixie" for Debian 13) as appropriate.
 
 Use your preferred editor and open (or create)
 ``/etc/apt/sources.list.d/cloudstack.list``. Add the community provided
