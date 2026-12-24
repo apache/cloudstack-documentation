@@ -497,14 +497,25 @@ confused with the dynamic scaling feature that allows manual scaling of running
 Instances by changing the service offering (feature can be enabled via the setting
 enable.dynamic.scale.vm) of Instances that aren't using a fixed compute offering.
 
-By default, when memory is over provisioned (setting mem.overprovisioning.factor
-is greater than 1.0 at global or cluster level) the actual memory for the Instance is
-the memory per the service offering divided by the global or cluster-specific
-memory overprovisioning factor. This means guests start with a lower memory than
-their service offering intended memory, which will not be changed or scaled
-automatically. When overcommitting memory, this behaviour can be disabled by
-turning off (set the value false) the setting
-`vm.min.memory.equals.memory.divided.by.mem.overprovisioning.factor`.
+Over-provisioning factors greater than 1.0 can also lower the minimum memory and
+CPU speed an Instance gets. Two settings, at global or cluster level, control this:
+
+- ``vm.min.memory.equals.memory.divided.by.mem.overprovisioning.factor``: when
+  true, the Instance starts with the memory of its service offering divided by
+  ``mem.overprovisioning.factor``.
+- ``vm.min.cpu.speed.equals.cpu.speed.divided.by.cpu.overprovisioning.factor``:
+  when true, the minimum CPU speed of the Instance is the CPU speed of its service
+  offering divided by ``cpu.overprovisioning.factor``.
+
+When these settings are true, a guest starts with less memory or CPU than its
+service offering specifies, and CloudStack does not scale it up later. Changing
+an over-provisioning factor also changes what Instances get the next time they
+start or are scaled.
+
+Both settings default to false on new installations, so the factors only affect
+capacity calculations. Installations upgraded from an older release keep the
+value true they had before. To stop the factors from lowering Instance resources
+on such an installation, set both settings to false.
 
 
 Setting Over-Provisioning Factors
