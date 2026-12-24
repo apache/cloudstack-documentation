@@ -199,6 +199,10 @@ Supported CloudStack APIs for operators to manage the BGP peers are:
 - **releaseBgpPeer** : release a dedicated BGP peer from a domain or an account
 - **updateBgpPeer** : update a BGP peer
 
+A BGP peer can have a password, which is used for TCP MD5 authentication. The password must be 1 to 80 printable ASCII characters with no spaces, and must match the password configured on the peer.
+
+To change the password, enter a new one in the Update BGP Peer form or pass it to **updateBgpPeer**. To remove the password, call **updateBgpPeer** with an empty **password** parameter. The change reaches existing VRs when the network or VPC is restarted.
+
 
 Create Network with Dynamic Routing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
