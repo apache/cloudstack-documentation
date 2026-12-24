@@ -239,6 +239,10 @@ to enable it and set it to start on boot as follows:
    # systemctl enable chronyd
    # systemctl start chronyd
 
+.. note::
+   Configuring servers (especially database hosts) to use non-UTC timezones
+   may interfere with VM HA tasks. Using UTC system time is recommended for
+   consistency.
 
 .. _qigconf-pkg-repo:
 

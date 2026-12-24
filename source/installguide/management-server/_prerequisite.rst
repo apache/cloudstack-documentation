@@ -99,6 +99,11 @@ node.
 
          $ zypper install chrony
 
+   .. note::
+      Configuring servers (especially database hosts) to use non-UTC timezones
+      may interfere with VM HA tasks. Using UTC system time is recommended for
+      consistency.
+
 #. Repeat all of these steps on every host where the Management Server
    will be installed.
 
