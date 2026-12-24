@@ -85,6 +85,10 @@ On EL-based hosts, including RHEL, Oracle Linux, Rocky Linux and Alma Linux, ins
         rpm -qa | grep -i virtio-win
         ls -l /usr/share/virtio-win
 
+On AlmaLinux, RHEL and Rocky Linux, installing the stock ``virt-v2v`` normally also installs
+the distribution's ``virtio-win`` package (1.9.x). In that case, dnf lists the Fedora RPM under
+``Downgrading`` and reports ``Downgraded``. This is expected.
+
 
 For Debian-based distributions (alien is needed for conversion of .rpm to .deb package):
 
@@ -195,7 +199,7 @@ first boot still causes the same loop with the stock EL9 virt-v2v.
 **Option B: a community-maintained virt-v2v build with these fixes, for EL9 hosts**
 
 A community-maintained rebuild of the stock EL9 ``virt-v2v-2.7.1-19.el9_7`` package is
-published at https://github.com/v2kmigrate/virt-v2v-el9 (GPL-2.0+; source RPM included). It
+published at https://github.com/openvddk/virt-v2v-el9 (GPL-2.0+; source RPM included). It
 adds the upstream fixes above and further first-boot fixes for Windows guests. It is a drop-in
 replacement for the stock package on EL9 hosts: the CloudStack agent keeps calling
 ``virt-v2v`` as before. Each release lists its fixes and where each one comes from (upstream
@@ -203,33 +207,39 @@ pull request, or a downstream patch). This build is not provided, tested or supp
 Apache CloudStack project; use it at your own discretion.
 
 To install it on an EL9 KVM host, take the latest release from
-https://github.com/v2kmigrate/virt-v2v-el9/releases, then check its signature before
-installing:
+https://github.com/openvddk/virt-v2v-el9/releases and set ``VER`` below to its release tag
+without the leading ``v``. These steps assume that the stock ``virt-v2v`` package is already
+installed on the host. First download the files and check the signature:
 
     ::
 
         VER=2.7.1-19.el9_7.v2k5
-        URL=https://github.com/v2kmigrate/virt-v2v-el9/releases/download/v${VER}
+        URL=https://github.com/openvddk/virt-v2v-el9/releases/download/v${VER}
 
         curl -LO ${URL}/RPM-GPG-KEY-v2kmigrate
         curl -LO ${URL}/SHA256SUMS
         curl -LO ${URL}/virt-v2v-${VER}.x86_64.rpm
 
-        # expected key fingerprint: 7DD7 2D9D B1D8 3F05 0853  D6C8 B1A0 4AAE 39CA ECD0
+        # expected key fingerprint: 7DD72D9DB1D83F050853D6C8B1A04AAE39CAECD0
         gpg --show-keys RPM-GPG-KEY-v2kmigrate
         rpm --import RPM-GPG-KEY-v2kmigrate
         sha256sum -c SHA256SUMS --ignore-missing
         rpm -K virt-v2v-${VER}.x86_64.rpm
 
+Continue only if ``gpg`` shows the expected fingerprint, ``sha256sum`` reports ``OK`` for each
+file and ``rpm -K`` reports ``digests signatures OK``. Then install the package, in the same
+shell:
+
+    ::
+
         # first time only: note the stock package, to return to exactly this version later
-        [ -s /root/virt-v2v-stock.txt ] || rpm -q virt-v2v | tee /root/virt-v2v-stock.txt
+        [ -s /root/virt-v2v-stock.txt ] || rpm -q virt-v2v > /root/virt-v2v-stock.txt || rm -f /root/virt-v2v-stock.txt
         dnf install -y ./virt-v2v-${VER}.x86_64.rpm
         rpm -q virt-v2v
 
-``rpm -K`` must report ``digests signatures OK``, and ``rpm -q virt-v2v`` must show the
-``.v2k`` release that was installed. The file ``/root/virt-v2v-stock.txt`` keeps the name of
-the stock package that was installed before; it is written only once, so a later install of a
-newer release of this build keeps it.
+``rpm -q virt-v2v`` must show the ``.v2k`` release that was installed. The file
+``/root/virt-v2v-stock.txt`` keeps the name of the stock package that was installed before; it
+is written only once, so a later install of a newer release of this build keeps it.
 
 On Oracle Linux 9 the stock package (for example ``virt-v2v-2.7.1-19.0.1.el9_7``) has a higher
 release number than this build, so dnf lists the install under ``Downgrading`` and reports
