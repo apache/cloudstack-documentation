@@ -866,6 +866,13 @@ The following table shows all usage types.
 |                  |                                   | the time it have been       |
 |                  |                                   | destroyed.                  |
 +------------------+-----------------------------------+-----------------------------+
+| 10               | SECURITY\_GROUP                   | Tracks the time a security  |
+|                  |                                   | group is assigned to an     |
+|                  |                                   | Instance, from when it is   |
+|                  |                                   | assigned until it is        |
+|                  |                                   | removed. A record is        |
+|                  |                                   | created for each Instance.  |
++------------------+-----------------------------------+-----------------------------+
 | 11               | LOAD\_BALANCER\_POLICY            | Tracks the total time       |
 |                  |                                   | a load balancer             |
 |                  |                                   | policy has been             |
@@ -890,6 +897,57 @@ The following table shows all usage types.
 | 14               | VPN\_USERS                        | The time from when a        |
 |                  |                                   | VPN User is created         |
 |                  |                                   | until it is removed.        |
++------------------+-----------------------------------+-----------------------------+
+| 21               | VM\_DISK\_IO\_READ                | Tracks the number of read   |
+|                  |                                   | I/O requests on each        |
+|                  |                                   | Instance volume.            |
++------------------+-----------------------------------+-----------------------------+
+| 22               | VM\_DISK\_IO\_WRITE               | Tracks the number of write  |
+|                  |                                   | I/O requests on each        |
+|                  |                                   | Instance volume.            |
++------------------+-----------------------------------+-----------------------------+
+| 23               | VM\_DISK\_BYTES\_READ             | Tracks the bytes read from  |
+|                  |                                   | each Instance volume.       |
++------------------+-----------------------------------+-----------------------------+
+| 24               | VM\_DISK\_BYTES\_WRITE            | Tracks the bytes written to |
+|                  |                                   | each Instance volume.       |
++------------------+-----------------------------------+-----------------------------+
+| 25               | VM\_SNAPSHOT                      | Tracks the time an Instance |
+|                  |                                   | Snapshot exists, from when  |
+|                  |                                   | it is created until it is   |
+|                  |                                   | deleted. A record is        |
+|                  |                                   | created for each volume,    |
+|                  |                                   | with its size.              |
++------------------+-----------------------------------+-----------------------------+
+| 26               | VOLUME\_SECONDARY                 | Tracks the time an uploaded |
+|                  |                                   | volume is stored on         |
+|                  |                                   | secondary storage. The size |
+|                  |                                   | of the volume is also       |
+|                  |                                   | returned.                   |
++------------------+-----------------------------------+-----------------------------+
+| 27               | VM\_SNAPSHOT\_ON\_PRIMARY         | Tracks the time an Instance |
+|                  |                                   | Snapshot is stored on       |
+|                  |                                   | primary storage. The size   |
+|                  |                                   | of the Snapshot is also     |
+|                  |                                   | returned.                   |
++------------------+-----------------------------------+-----------------------------+
+| 28               | BACKUP                            | Tracks the time an Instance |
+|                  |                                   | is assigned to a backup     |
+|                  |                                   | offering. The size of its   |
+|                  |                                   | backups is also returned.   |
++------------------+-----------------------------------+-----------------------------+
+| 29               | BUCKET                            | Tracks the size in bytes of |
+|                  |                                   | each object storage bucket. |
++------------------+-----------------------------------+-----------------------------+
+| 30               | NETWORK                           | Tracks the time a Network   |
+|                  |                                   | exists, from when it is     |
+|                  |                                   | created until it is         |
+|                  |                                   | removed.                    |
++------------------+-----------------------------------+-----------------------------+
+| 31               | VPC                               | Tracks the time a VPC       |
+|                  |                                   | exists, from when it is     |
+|                  |                                   | created until it is         |
+|                  |                                   | removed.                    |
 +------------------+-----------------------------------+-----------------------------+
 
 
