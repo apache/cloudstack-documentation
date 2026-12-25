@@ -87,8 +87,8 @@ GuestAgentLiveness       Instance, Instance Group     Checks that the QEMU guest
                                                       Supported on **KVM only**. Requires installing the ``qemu-guest-agent`` package on the
                                                       guest Instances.
 MemberQuorum             Instance Group only          Considers the group ready once a threshold of its member Instances are ready, instead of
-                                                      requiring all of them. Requires the ``thresholdtype`` detail (``COUNT`` or ``PERCENTAGE``)
-                                                      and the ``thresholdvalue`` detail.
+                                                      requiring all of them. Requires the ``threshold_type`` detail (``COUNT`` or ``PERCENTAGE``)
+                                                      and the ``threshold_value`` detail.
 ======================= ============================= ==========================================================================================
 
 .. note:: ``Ping``, ``GuestAgentLiveness``, and ``MemberQuorum`` are singleton
@@ -108,7 +108,7 @@ Configuring Instance Boot Group Behaviour
 
 The following global configuration parameters control how readiness is
 checked while an Instance Boot Group is starting. All of them, except the
-poll interval and the concurrency setting, can be overridden per Instance
+poll interval and the concurrency settings, can be overridden per Instance
 Boot Group when it is created or updated.
 
 .. cssclass:: table-striped table-bordered table-hover
@@ -117,7 +117,8 @@ Boot Group when it is created or updated.
 Configuration                                             Description
 ========================================================= ==========================================================================================
 instance.boot.group.readiness.timeout.seconds             Timeout, in seconds, for a single readiness check attempt. **Default: 300**
-                                                          (overridable per Instance Boot Group)
+                                                          (overridable per Instance Boot Group; a per-group override cannot be set below 60
+                                                          seconds)
 instance.boot.group.readiness.max.retry.attempts          Maximum number of readiness check attempts for a member before the tier, and the
                                                           Instance Boot Group start, is considered to have failed. **Default: 5**
                                                           (overridable per Instance Boot Group)
@@ -129,6 +130,9 @@ instance.boot.group.readiness.reboot.on.retry             Whether a member Insta
 instance.boot.group.readiness.poll.interval.seconds       Interval, in seconds, between readiness check attempts. **Default: 10** (global only)
 instance.boot.group.readiness.check.concurrency           Maximum number of members within a tier whose readiness is checked concurrently.
                                                           **Default: 10** (global only)
+instance.boot.group.action.dispatch.concurrency           Maximum number of members within a tier whose start/stop/reboot action is dispatched
+                                                          concurrently, so one slow action cannot delay every other member's action in the same
+                                                          tier. **Default: 10** (global only)
 instance.boot.group.max.members                           Maximum number of members allowed in a single Instance Boot Group. This is a
                                                           domain-scoped setting. **Default: 10**
 ========================================================= ==========================================================================================
@@ -219,6 +223,15 @@ readiness of each Instance inside it.
 
    cmk list instancebootgroupmembers bootgroupid=<boot-group-id> details=readiness,children
 
+.. note:: An Instance Group member's status is only ever ``Error`` while an
+   Instance Boot Group start operation is actively evaluating it as
+   mathematically unreachable (for example, a ``MemberQuorum`` threshold
+   that can no longer be met because too many of its Instances have
+   permanently failed to start). Listing members again after that start
+   operation has already failed shows that member as ``NotReady`` instead,
+   since achievability is only evaluated while a start is in progress. Check
+   the start job's own failure reason for the authoritative explanation.
+
 .. note:: Computing readiness details is not free, so it is only returned
    when explicitly requested (``details=readiness``). Add
    ``ignoreinstancestate=true`` to see the last cached rule result even
@@ -258,7 +271,7 @@ Using the API:
    # A member quorum rule on an Instance Group (ready once 75% of its Instances are ready)
    cmk create instancebootgroupreadinessrule bootgroupid=<boot-group-id> \
        instancegroupid=<instance-group-id> ruletype=MemberQuorum \
-       details[0].thresholdtype=PERCENTAGE details[0].thresholdvalue=75
+       details[0].threshold_type=PERCENTAGE details[0].threshold_value=75
 
    cmk list instancebootgroupreadinessrules bootgroupid=<boot-group-id>
 
@@ -287,7 +300,9 @@ asynchronous operations.
 - **Stop**: tiers are stopped in descending Boot Order, the reverse of
   start. Readiness Rules are not checked while stopping, and a failure to
   stop one member does not prevent CloudStack from continuing to stop the
-  remaining tiers.
+  remaining tiers. Any Instances that could not actually be stopped (for
+  example, because their host was unreachable) are listed, with the reason,
+  in the ``failedmembers`` field of the stop response.
 - **Reboot**: equivalent to a stop followed by a start, i.e. the whole
   group is stopped in descending order and then started again in ascending,
   readiness-gated order.
