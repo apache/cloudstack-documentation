@@ -218,7 +218,10 @@ Hypervisor: XenServer
 #####################
 
 
-No additional steps are required for XenServer Hypervisor for this upgrade.
+For XCP-ng 8.3 hosts, read the note below before you upgrade. No other
+steps are required for XenServer Hypervisor for this upgrade.
+
+.. include:: _xcpng83_nfssr.rst
 
 
 Hypervisor: VMware
