@@ -542,6 +542,45 @@ one for ``NETWORK_BYTES_SENT`` and another for ``NETWORK_BYTES_RECEIVED``:
    within guest networks or through external networking devices is not included
    accounted by these usage types.
 
+Charging Private Gateways
+"""""""""""""""""""""""""
+
+To charge **20 monetary units per month** for each private gateway of VPCs
+created from offerings containing ``.interconnect.`` in their name, configure:
+
+- **Type:** ``PRIVATE_GATEWAY``
+- **Value:** ``0``
+
+- **Activation rule:**
+
+  .. code:: js
+
+     if (value.vpcOffering.name.indexOf('.interconnect.') !== -1) {
+         20
+     } else {
+         0
+     }
+
+For ``PRIVATE_GATEWAY``, ``value.id`` is the private gateway's ID and
+``value.name`` is its IP address.
+
+Charging Private Gateway Traffic
+""""""""""""""""""""""""""""""""
+
+To charge **0.005 monetary units per GB transferred** through VPC private
+gateways, configure two tariffs, one for ``PRIVATE_GATEWAY_BYTES_SENT`` and
+another for ``PRIVATE_GATEWAY_BYTES_RECEIVED``:
+
+- **Value:** ``0.005``
+
+.. note::
+
+   ``PRIVATE_GATEWAY_BYTES_SENT`` and ``PRIVATE_GATEWAY_BYTES_RECEIVED`` account
+   for traffic the VPC Virtual Router forwards through a private gateway. This
+   traffic is not included in ``NETWORK_BYTES_SENT`` and
+   ``NETWORK_BYTES_RECEIVED``. Traffic the Virtual Router sends or receives
+   itself, such as BGP sessions, is not counted.
+
 
 .. _credits-management:
 
