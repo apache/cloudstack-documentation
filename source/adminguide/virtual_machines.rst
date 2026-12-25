@@ -245,6 +245,10 @@ To access an Instance through the CloudStack UI:
 
 #. Click the View Console button |console-icon.png|.
 
+For KVM user Instances, administrators can optionally enable multiple
+simultaneous console viewers for the same Instance. See
+:ref:`multiple-kvm-console-viewers` for configuration details.
+
 To access an Instance directly over the Network:
 
 #. The Instance must have some port open to incoming traffic. For example, in
