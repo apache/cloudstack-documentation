@@ -704,13 +704,13 @@ Node groups
 
 From 24.0.0, the worker nodes of a CloudManaged Kubernetes cluster are organized in node groups (also known as node pools). All the nodes of a node group share the same service offering, template, Kubernetes labels and taints, and the size of a node group can be managed by the cluster autoscaler. Node groups allow running different workloads on different nodes of the same cluster, for example GPU or high memory workloads on a dedicated node group.
 
-Every CloudManaged cluster has a **default node group**, named ``default``, holding the worker nodes of the cluster size, which uses the worker nodes service offering and template of the cluster. The default node group of the clusters created before 24.0.0 is created by the management server on startup, with the existing worker nodes of the cluster. The default node group:
+Every CloudManaged cluster has a **default node group**, named ``default``, holding the worker nodes of the cluster size, which uses the worker nodes service offering and template of the cluster. The default node group of the clusters created before 24.0.0 is created by the database upgrade, with the existing worker nodes of the cluster. The management server then sets the node group label on these nodes shortly after its startup, for the running clusters. The clusters which can not be reached at that time are retried on its next startup. The default node group:
 
 - can not be deleted
 - keeps at least one node
 - only allows taints with the ``PreferNoSchedule`` effect, so that the system pods of the cluster can always run on its nodes
 
-The scaleKubernetesCluster API keeps working as before and applies to the default node group. External worker nodes added with the addNodesToKubernetesCluster API do not belong to any node group.
+The scaleKubernetesCluster API keeps working as before and applies to the default node group. External worker nodes added with the addNodesToKubernetesCluster API do not belong to any node group and do not get the labels and taints of the default node group.
 
 Every node of a node group is registered with the ``cloudstack.apache.org/nodegroup`` Kubernetes label, whose value is the name of its node group, which can be used in node selectors and affinity rules:
 
@@ -754,7 +754,7 @@ The listKubernetesClusterNodeGroups API lists the node groups of a cluster, give
 - **nodes** (the nodes of the node group, with their own labels and taints)
 - **cpunumber** and **memory** (the CPU and memory of each node of the node group)
 
-The listKubernetesClusters API returns the node groups of each cluster, and the total number of worker nodes of the cluster in all its node groups in the **workernodes** field.
+The listKubernetesClusters API returns the node groups of each cluster without their nodes, and the total number of worker nodes of the cluster in all its node groups in the **workernodes** field.
 
 Scaling a node group
 ####################
@@ -774,7 +774,10 @@ The updateKubernetesClusterNodeGroup API updates the Kubernetes labels and taint
 - **cleanupnodelabels** and **cleanupnodetaints** remove all the labels or taints of the node group
 - **autoscalingenabled**, **minsize** and **maxsize** update the autoscaling settings of the node group
 
-New labels and taints are applied to the existing nodes of the node group as well as to the nodes added later. Labels and taints which are not present anymore are removed from the nodes.
+New labels and taints are applied to the existing nodes of the node group as well as to the nodes added later. Labels and taints which are not present anymore are removed from the nodes. If the update fails for a node, the nodes already updated are brought back to the previous labels and taints and the node group keeps them.
+
+.. note::
+   The labels and taints of a node group are also part of the kubelet arguments its nodes were deployed with, which are not changed by an update. A node which registers again in the cluster, for example after its Node object is deleted with ``kubectl delete node``, gets the labels and taints it was deployed with. Update the node group again to apply the current ones, and remove the outdated ones from the node with ``kubectl``.
 
 Deleting a node group
 #####################
@@ -801,14 +804,14 @@ Each node group has its own autoscaling settings: when **autoscalingenabled** is
 A single cluster autoscaler is deployed in the cluster, with one ``--nodes=<min>:<max>:<id>`` argument per node group with autoscaling enabled, where ``<id>`` is the ID of the cluster for the default node group and the ID of the node group for the other node groups. It is removed when autoscaling is disabled for all the node groups of the cluster. The autoscaling settings of the scaleKubernetesCluster API are the autoscaling settings of the default node group.
 
 .. note::
-   The upstream CloudStack cluster autoscaler image only supports a single node group, identified by the ID of the cluster. Autoscaling node groups other than the default one requires a cluster autoscaler image supporting node groups, set by the administrator with the ``cloud.kubernetes.cluster.autoscaler.image`` global setting, which is used instead of the image of the autoscaler manifest of the Kubernetes version ISO.
+   The upstream CloudStack cluster autoscaler image only supports a single node group, identified by the ID of the cluster. As it considers all the nodes of the cluster as nodes of that node group, autoscaling can not be enabled for the default node group of a cluster with other node groups, and node groups can not be added to a cluster with autoscaling enabled. Autoscaling in clusters with several node groups requires a cluster autoscaler image supporting node groups, set by the administrator with the ``cloud.kubernetes.cluster.autoscaler.image`` global setting, which is used instead of the image of the autoscaler manifest of the Kubernetes version ISO.
 
 Concurrent operations on node groups
 ####################################
 
-Operations on different node groups of a cluster can run at the same time, for example scaling two node groups. While operations on its node groups are in progress, the cluster is in the Scaling state and the operations on the cluster itself, such as upgrading or stopping it, can not be performed. Operations on the same node group run one at a time.
+Operations on different node groups of a cluster can run at the same time, for example scaling two node groups. While operations on its node groups are in progress, the cluster is in the Scaling state and the operations on the cluster itself, such as upgrading or stopping it, can not be performed. The nodes being added by the operations in progress count towards the ``cloud.kubernetes.cluster.max.size`` setting. Operations on the same node group run one at a time.
 
-When an operation on a node group fails, the nodes added by the operation are removed, the node group moves to the Error state and the cluster goes back to the Running state. The operation can then be retried. Operations which do not complete within the ``cloud.kubernetes.cluster.scale.timeout`` setting, for example due to a management server restart, are marked as failed by the Kubernetes service state scanner.
+When an operation on a node group fails, the nodes added by the operation are removed, the node group moves to the Error state and the cluster goes back to the Running state. The operation can then be retried. Operations interrupted by a management server restart are marked as failed when that management server starts again. If it does not, they are marked as failed by the Kubernetes service state scanner 10 minutes after the ``cloud.kubernetes.cluster.scale.timeout`` setting has elapsed.
 
 Use diverse CNI plugins (Calico, Cilium, etc)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
