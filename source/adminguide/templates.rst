@@ -321,8 +321,10 @@ To upload a Template:
    -  **Name and Description**. These will be shown in the UI, so choose
       something descriptive.
 
-   -  **URL**. The Management Server will download the file from the
+   -  **URL**. CloudStack will download the file from the
       specified URL, such as ``http://my.web.server/filename.vhd.gz``.
+      By default, the download fails if the URL redirects to another
+      address. See the note on Templates that do not become ready, below.
 
    -  **Zone**. Choose the zone where you want the Template to be
       available, or All Zones to make it available throughout
@@ -370,6 +372,11 @@ To upload a Template:
    -  **Format**. The format of the Template upload file, such as VHD or
       OVA.
 
+   -  **Checksum**. Optional. If provided, the downloaded file is verified
+      against it. Put the algorithm in braces before the value, for example
+      ``{SHA-512}<value>``. Supported algorithms are MD5, SHA-1, SHA-224,
+      SHA-256, SHA-384 and SHA-512. MD5 is assumed if none is given.      
+
    -  **Extractable**. Choose Yes if the Template is available for
       extraction. If this option is selected, end Users can download a
       full image of a Template.
@@ -394,6 +401,20 @@ Note that uploading multi-disk Templates is also supported.
 
    See `Support for Virtual Appliances <virtual_machines.html#about-virtual-appliances>`_.
 
+.. note::
+   Registering a Template does not wait for the download to finish. If the
+   Template does not become ready, open it and check the status in the
+   **Zones** tab, which shows the progress or the error.
+
+   An error containing ``due to redirection`` means that the URL redirects to
+   another address, as some download sites do. To allow this, set the global
+   setting ``store.download.follow.redirects`` to ``true``, then delete the
+   Template and register it again. The setting is disabled by default because a
+   redirect can point to an address other than the one that was entered,
+   including one on an internal network.
+
+   If the error is a connection failure, check that the Secondary Storage VM
+   can reach the URL, because it normally performs the download.   
 
 
 .. include:: templates/_bypass-secondary-storage-kvm.rst
