@@ -233,9 +233,18 @@ changes can control the behaviour.
 
       This only works once encryption is enabled on the management server, i.e.
       ``password.encryption.type`` in ``db.properties`` is set to something other than
-      ``none`` (see :doc:`management`). If encryption is not enabled, the ``ENC(...)`` values
-      are passed through undecrypted and the RabbitMQ connection will fail with a
-      bad-credentials error.
+      ``none`` (see :doc:`management`).
+
+      The values in ``cred.properties`` must use the same encryption format as the encrypted
+      values in ``db.properties``. The management server keeps using the format of the first
+      value it decrypts, so it can't mix the older ``V1`` format with the newer ``V2`` format.
+      ``EncryptionCLI`` encrypts with ``V2`` by default. If ``db.properties`` still uses
+      ``V1``, migrate it to ``V2`` with ``cloudstack-migrate-databases -v V2`` instead of
+      encrypting the RabbitMQ credentials with ``V1``.
+
+      If a value can't be decrypted, or encryption is not enabled on the management server,
+      the management server fails to start and its log shows an error naming the property,
+      for example ``Failed to decrypt property [password]``.
 
 
 #. Restart the Management Server.
