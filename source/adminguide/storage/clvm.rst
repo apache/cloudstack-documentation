@@ -270,8 +270,8 @@ For incremental snapshots to work with CLVM_NG enabled the `kvm.incremental.snap
 
 VM snapshots are supported for CLVM_NG volumes, but not for CLVM volumes.
 
-- Disk-only snapshots work on running and stopped VMs.
-- Disk and memory snapshots need a running VM with all volumes on CLVM_NG, and the zone setting ``kvm.clvmng.vmsnapshot.memory.enabled`` set to ``true``.
+- Disk-only snapshots work on running and stopped VMs. The VM does not need to have all its volumes on CLVM_NG.
+- Disk and memory snapshots need a running VM with all its volumes on CLVM_NG, and the zone setting ``kvm.clvmng.vmsnapshot.memory.enabled`` set to ``true``.
 - VM snapshots cannot be taken while a volume of the VM has volume snapshots.
 
 Setting up Clustered LVM on CloudStack KVM hosts
