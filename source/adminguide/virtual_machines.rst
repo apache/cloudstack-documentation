@@ -1197,12 +1197,13 @@ Disk Controllers of KVM Instances
 Starting with 24.0.0, the KVM agent uses the ``rootDiskController`` and ``dataDiskController`` settings of an
 Instance on every primary storage type, but only for Instances that have the setting
 ``honour.disk.controller = true``. CloudStack adds that setting, hidden, when it creates or imports a KVM Instance with
-an explicit disk controller (``virtio``, ``scsi``, ``sata`` or ``ide``), for example in a VMware to KVM import.
+an explicit disk controller (``virtio``, ``scsi``, ``sata`` or ``ide``), for example in a VMware to KVM import, and when
+one of the two controllers is changed in the settings of an Instance.
 
 Instances that existed before the upgrade do not have the setting. They keep the disk buses they had, even when their
-settings name another controller. This protects Windows guests. Windows keeps only the storage driver it last booted
-from ready for boot, so an Instance that has booted from SATA disks stops with INACCESSIBLE_BOOT_DEVICE (stop code
-0x7B) when its disks are moved to VirtIO.
+settings name another controller, until somebody changes the controller. This protects Windows guests. Windows keeps
+only the storage driver it last booted from ready for boot, so an Instance that has booted from SATA disks stops with
+INACCESSIBLE_BOOT_DEVICE (stop code 0x7B) when its disks are moved to VirtIO.
 
 Where the setting comes from:
 
@@ -1225,10 +1226,16 @@ Where the setting comes from:
   ``rootDiskController``. Otherwise CloudStack removes the setting, and the Instance uses the disk buses it would have
   without it.
 
+- A controller that is added or changed in the settings of an Instance is used from the next start, also when the
+  Instance has already run. Saving the settings again with the same value is not a change. When only
+  ``dataDiskController`` changes, the root disk stays on the bus it has. If a Windows Instance has only booted from SATA
+  so far, do the registry step below before you set ``rootDiskController`` to ``virtio``.
+
 - Instances without any controller setting do not get it, and use the default disk buses.
 
 Instances with ``skip.force.disk.controller = true`` already use their controllers on file-based primary storage
-(NFS, local, SharedMountPoint). They need no change on that storage.
+(NFS, local, SharedMountPoint). They need no change on that storage. When you remove that setting or set it to
+``false``, the Instance stays on its controllers. To move it back to SATA, set ``rootDiskController`` to ``sata``.
 
 Root admins can see the hidden setting with:
 
@@ -1250,8 +1257,8 @@ The VirtIO storage driver (viostor) must be installed in the guest.
 
 #. Stop the Instance.
 
-#. Set ``rootDiskController`` and ``dataDiskController`` to ``virtio`` if they are not set yet, and add the
-   ``honour.disk.controller`` setting as root admin:
+#. Set ``rootDiskController`` and ``dataDiskController`` to ``virtio``. If ``rootDiskController`` already had that value,
+   add the ``honour.disk.controller`` setting as root admin too:
 
    .. code:: bash
 
