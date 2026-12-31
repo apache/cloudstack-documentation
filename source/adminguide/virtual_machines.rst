@@ -1263,7 +1263,8 @@ Every boot from SATA disks, even a single one, marks the VirtIO driver as not ne
 registry step before moving the disks back to VirtIO after any such boot, for example after the controller settings of
 the Instance were removed for a while. The same applies when an Instance on VirtIO gets back a root disk that last
 booted from SATA: a snapshot or backup from the time before the move, or the root disk of another Instance attached in
-its place. Set ``rootDiskController`` to ``sata`` before starting such an Instance.
+its place. Set ``rootDiskController`` to ``sata`` before starting such an Instance. A Template or an Instance created
+from a snapshot of that time also gets the current controller of the Instance, so give it ``rootDiskController=sata``.
 
 Moving from VirtIO back to SATA is safe on UEFI Instances. Their CD-ROM drives always use the SATA controller, so
 Windows keeps the SATA driver ready for boot.
