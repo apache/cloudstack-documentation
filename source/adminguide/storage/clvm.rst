@@ -268,7 +268,11 @@ clvm.lock.query.threads
 
 For incremental snapshots to work with CLVM_NG enabled the `kvm.incremental.snapshot` global setting must also be set to `true`, and `snapshot.backup.to.secondary` must be `true` (the default), as CLVM and CLVM_NG snapshots are always backed up to secondary storage.
 
-VM snapshots are currently not supported on CLVM/CLVM_NG volumes.
+VM snapshots are supported for CLVM_NG volumes, but not for CLVM volumes.
+
+- Disk-only snapshots work on running and stopped VMs, including VMs that also have volumes on NFS, local or shared mountpoint storage.
+- Disk and memory snapshots need a running VM with all volumes on CLVM_NG, and the zone setting ``kvm.clvmng.vmsnapshot.memory.enabled`` set to ``true``.
+- VM snapshots cannot be taken while a volume of the VM has volume snapshots.
 
 Setting up Clustered LVM on CloudStack KVM hosts
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -305,4 +309,4 @@ vgchange lockstart sharedvg # Start the VG in shared mode
    It is reccommended to add CLVM / CLVM_NG storage pools as a Cluster scoped resource, so as to limited number of hosts that can access the pool for optimal performance and reliability.
    `lvm` has no centralized way to query which host has the lock for a given volume, so CloudStack tracks it in the database and verifies it against the sanlock lease of the volume (see *Finding the lock holder*). Only when the lease cannot be read or mapped to a single host does CloudStack query each host of the pool, which is slower with a large number of hosts. This is another reason to add the pool as a cluster scoped resource.
    
-   VM snapshots are not supported for CLVM/CLVM_NG volumes as of CloudStack 4.23.0.0. Incremental volume snapshots are supported on CLVM_NG only, and need the ``kvm.incremental.snapshot`` and ``snapshot.backup.to.secondary`` global settings set to ``true``.
+   VM snapshots are supported for CLVM_NG volumes, but not for CLVM volumes. Incremental volume snapshots are supported on CLVM_NG only, and need the ``kvm.incremental.snapshot`` and ``snapshot.backup.to.secondary`` global settings set to ``true``.
