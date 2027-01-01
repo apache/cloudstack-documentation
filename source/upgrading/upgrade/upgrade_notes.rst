@@ -27,7 +27,10 @@ network behaviour: ordinary VLAN NICs keep their per-VLAN bridges until the
 zone setting ``multi.network.nic.enabled`` is turned on. Before turning it on,
 check that ``/sys/class/net/<guest bridge>/bridge/vlan_filtering`` is ``0`` on
 every KVM host where you do not want the shared bridge, as a NIC on a bridge
-with filtering then uses it. See
+with filtering then uses it. If a host with ``vlan_filtering=1`` is already
+running Instances or virtual routers when you turn the setting on, first
+reboot those virtual routers, then stop and start those Instances, else they
+may lose connectivity with Instances started or migrated afterwards. See
 :doc:`/adminguide/networking/multi_vlan_trunk_nics`.
 
 Java version upgraded to Java 17

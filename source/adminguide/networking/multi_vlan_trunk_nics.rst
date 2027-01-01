@@ -99,6 +99,21 @@ Enabling VLAN Filtering on a Host
 something CloudStack sets remotely, so there are two ways to get a host
 with it enabled:
 
+.. warning::
+
+   Enable ``multi.network.nic.enabled`` for the zone before converting hosts,
+   or before adding hosts that already have ``vlan_filtering=1``. The setting
+   does not affect hosts with ``vlan_filtering=0``.
+
+   If a host already has ``vlan_filtering=1`` and is running Instances or
+   virtual routers when you enable the setting, first reboot those virtual
+   routers, then stop and start those Instances. Keep this order: an
+   Instance that starts while it cannot reach its virtual router may not get
+   an IP address. Until both are done, Instances and virtual routers on the
+   same network may not reach each other, because NICs plugged before and
+   after the change use different bridges on the host. Plan a maintenance
+   window for this.
+
 -  **Add new hosts with it already set.** The simplest path is to build
    the guest bridge with ``vlan_filtering=1`` from the start when adding
    new capacity, before the host joins the cluster and before any
